@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SCFHS SDLE – Complete 100-Question Practice Exam</title>
+    <script src="https://cdn.tailwindcss.com">
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .scrollable-sidebar::-webkit-scrollbar {
+            width: 5px;
+        }
+        .scrollable-sidebar::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 10px;
+        }
+        .scrollable-sidebar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .option-btn {
+            transition: all 0.15s ease;
+        }
+        .option-btn:hover:not(.disabled-opt) {
+            background-color: #f8fafc;
+            border-color: #94a3b8;
+        }
+        .option-btn.disabled-opt {
+            cursor: default;
+        }
+        #nav-grid button {
+            transition: all 0.15s ease;
+            font-weight: 600;
+        }
+        #nav-grid button:hover:not(.answered-correct):not(.answered-wrong) {
+            background-color: #e2e8f0;
+            transform: scale(1.04);
+        }
+        .nav-btn-current {
+            ring: 2px solid #3b82f6;
+            ring-offset: 2px;
+        }
+        .bg-correct {
+            background-color: #10b981;
+            color: #fff;
+            border: none;
+        }
+        .bg-wrong {
+            background-color: #f43f5e;
+            color: #fff;
+            border: none;
+        }
+        .bg-unanswered {
+            background-color: #f1f5f9;
+            color: #334155;
+            border: 1px solid #e2e8f0;
+        }
+        .bg-unanswered:hover {
+            background-color: #e2e8f0;
+        }
+        .badge-easy {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #6ee7b7;
+        }
+        .badge-medium {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fcd34d;
+        }
+        .badge-hard {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+        header {
+            background: #1e3a5f;
+        }
+        .score-box {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        .card-shadow {
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 4px 12px rgba(0, 0, 0, 0.04);
+        }
+        .btn-primary {
+            background: #2563eb;
+            color: #fff;
+            font-weight: 600;
+            padding: 10px 24px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #334155;
+            font-weight: 600;
+            padding: 10px 24px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+        .btn-secondary:hover:not(:disabled) {
+            background: #cbd5e1;
+        }
+        .btn-secondary:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .explanation-correct {
+            background: #ecfdf5;
+            border: 1px solid #6ee7b7;
+        }
+        .explanation-wrong {
+            background: #fef2f2;
+            border: 1px solid #fca5a5;
+        }
+        .option-correct {
+            background: #d1fae5;
+            border-color: #10b981;
+            color: #065f46;
+            font-weight: 600;
+        }
+        .option-wrong {
+            background: #fee2e2;
+            border-color: #f43f5e;
+            color: #991b1b;
+            font-weight: 600;
+        }
+        .option-neutral {
+            background: #f8fafc;
+            border-color: #e2e8f0;
+            color: #94a3b8;
+        }
+        .option-unselected {
+            background: #fff;
+            border-color: #e2e8f0;
+        }
+        .status-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 9999px;
+            flex-shrink: 0;
+        }
+        .status-icon-correct {
+            background: #10b981;
+            color: #fff;
+        }
+        .status-icon-wrong {
+            background: #f43f5e;
+            color: #fff;
+        }
+        @media (max-width: 640px) {
+            .header-stats {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            .header-stats>div {
+                padding: 4px 12px;
+            }
+            .question-meta {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 4px;
+            }
+            .options-grid button {
+                padding: 12px 16px;
+                font-size: 0.9rem;
+            }
+            .action-row {
+                flex-direction: column;
+                gap: 8px;
+            }
+            .action-row button {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== HEADER ===== -->
+    <header class="text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-3 sm:px-4 py-3 flex flex-col sm:flex-row justify-between items-center gap-3">
+            <div class="flex items-center gap-3 w-full sm:w-auto">
+                <div class="bg-white/10 p-1.5 rounded-lg flex-shrink-0">
+                    <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                    </svg>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <h1 class="text-base sm:text-xl font-bold tracking-tight truncate">Saudi Dental Licensure (SDLE)</h1>
+                    <p class="text-xs text-blue-200 truncate">Interactive Simulator – 100 Clinical MCQs</p>
+                </div>
+            </div>
+            <div class="flex gap-3 items-center header-stats flex-shrink-0">
+                <div class="score-box px-3 sm:px-4 py-1.5 rounded-lg text-center">
+                    <span class="block text-[10px] uppercase text-blue-300 font-semibold tracking-wider">Score</span>
+                    <span id="score-text" class="text-base sm:text-lg font-bold text-emerald-300">0 / 100</span>
+                </div>
+                <div class="score-box px-3 sm:px-4 py-1.5 rounded-lg text-center">
+                    <span class="block text-[10px] uppercase text-blue-300 font-semibold tracking-wider">Attempted</span>
+                    <span id="attempted-text" class="text-base sm:text-lg font-bold text-white">0 / 100</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===== MAIN ===== -->
+    <main class="flex-grow max-w-7xl mx-auto w-full px-3 sm:px-4 py-4 flex flex-col lg:flex-row gap-5">
+
+        <!-- SIDEBAR -->
+        <section class="w-full lg:w-72 xl:w-80 bg-white rounded-xl card-shadow border border-slate-200/80 p-4 flex flex-col max-h-[70vh] lg:max-h-[calc(100vh-120px)] lg:sticky lg:top-24">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-xs font-bold uppercase text-slate-400 tracking-wider">Questions</h2>
+                <span id="pct-complete" class="text-xs font-semibold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full">0%</span>
+            </div>
+            <div class="w-full bg-slate-100 rounded-full h-1.5 mb-3">
+                <div id="progress-bar" class="bg-blue-600 h-1.5 rounded-full transition-all duration-300" style="width:0%"></div>
+            </div>
+            <div class="scrollable-sidebar grid grid-cols-5 sm:grid-cols-8 md:grid-cols-10 lg:grid-cols-5 gap-1.5 overflow-y-auto pr-1 flex-grow" id="nav-grid">
+                <!-- JS injects buttons -->
+            </div>
+            <div class="pt-3 mt-3 border-t border-slate-100 flex flex-wrap gap-x-4 gap-y-1.5 text-[11px] text-slate-500">
+                <span class="flex items-center gap-1.5"><span class="w-3 h-3 bg-slate-100 border border-slate-300 rounded-sm"></span> Unanswered</span>
+                <span class="flex items-center gap-1.5"><span class="w-3 h-3 bg-emerald-500 rounded-sm"></span> Correct</span>
+                <span class="flex items-center gap-1.5"><span class="w-3 h-3 bg-rose-500 rounded-sm"></span> Incorrect</span>
+            </div>
+        </section>
+
+        <!-- QUESTION PANEL -->
+        <section class="flex-grow flex flex-col gap-4">
+            <div class="bg-white rounded-xl card-shadow border border-slate-200/80 p-4 sm:p-6 flex flex-col min-h-[420px]">
+
+                <!-- Meta -->
+                <div class="flex flex-wrap items-start justify-between border-b border-slate-100 pb-3 mb-4 gap-2 question-meta">
+                    <div>
+                        <span id="question-category" class="text-[11px] uppercase tracking-wider font-bold text-blue-600">Loading…</span>
+                        <span id="question-id-label" class="block text-sm font-semibold text-slate-500 mt-0.5">Question 1 of 100</span>
+                    </div>
+                    <span id="difficulty-badge" class="px-2.5 py-1 text-[11px] font-semibold rounded-full badge-medium">Medium</span>
+                </div>
+
+                <!-- Stem -->
+                <div class="flex-grow">
+                    <p id="question-stem" class="text-base sm:text-lg font-medium text-slate-800 leading-relaxed mb-5">
+                        Loading clinical vignette…
+                    </p>
+                    <div class="grid grid-cols-1 gap-3 mb-5" id="options-grid">
+                        <!-- JS injects options -->
+                    </div>
+                </div>
+
+                <!-- Explanation -->
+                <div id="explanation-pane" class="hidden rounded-xl p-4 mb-4 animate-fade-in">
+                    <div class="flex items-start gap-3">
+                        <div id="status-icon" class="mt-0.5"></div>
+                        <div class="flex-1 min-w-0">
+                            <h3 id="explanation-title" class="font-bold text-sm mb-1">Explanation</h3>
+                            <p id="explanation-text" class="text-sm text-slate-600 leading-relaxed mb-2">Rationale…</p>
+                            <div class="text-xs text-slate-400">
+                                <span class="text-slate-500 font-medium">Reference:</span>
+                                <span id="reference-text" class="italic">—</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex flex-wrap items-center justify-between border-t border-slate-100 pt-4 gap-3 action-row">
+                    <button id="btn-prev" class="btn-secondary px-4 py-2.5 text-sm disabled:opacity-40 disabled:cursor-not-allowed">
+                        ← Previous
+                    </button>
+                    <button id="btn-next" class="btn-primary px-5 py-2.5 text-sm">
+                        Next →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="bg-slate-900 text-slate-500 py-5 border-t border-slate-800 text-center text-[11px] mt-4">
+        <div class="max-w-7xl mx-auto px-4">
+            <p>© 2026 SDLE Exam Simulator · Aligned with SCFHS Curriculum Specifications</p>
+        </div>
+    </footer>
+
+    <!-- ===== JAVASCRIPT ===== -->
+    <script>
+        // ============================================================
+        //  EXAM DATA — 100 High-Yield Clinical Questions
+        //  Distributed per SCFHS Blueprint weightings
+        // ============================================================
+        const examData = [
+
+            // ---- 1. HEAD & NECK ANATOMY & HISTOLOGY (10) ----
+            {
+                category: "Head & Neck Anatomy & Histology",
+                stem: "A patient presents with difficulty in protruding the mandible. Which muscle of mastication is primarily responsible for mandibular protrusion?",
+                options: ["Temporalis", "Masseter", "Lateral pterygoid", "Medial pterygoid"],
+                correct: 2,
+                difficulty: "Medium",
+                explanation: "The lateral pterygoid muscle is the primary muscle responsible for protruding the mandible and assisting in depression (opening).",
+                reference: "Gray's Anatomy for Students, 4th Ed."
+            }, {
+                category: "Head & Neck Anatomy & Histology",
+                stem: "During surgical extraction of a mandibular third molar, a clinician injures a nerve lying close to the lingual plate. Which sensation will the patient lose?",
+                options: [
+                    "General sensation to the anterior two-thirds of the tongue",
+                    "Taste sensation to the posterior one-third of the tongue",
+                    "Motor control of the tongue muscles",
+                    "Secretory innervation of the parotid gland"
+                ],
+                correct: 0,
+                difficulty: "Hard",
+                explanation: "The lingual nerve lies close to the mandibular third molar on the lingual aspect and provides general sensation to the anterior two-thirds of the tongue.",
+                reference: "Netter's Head and Neck Anatomy, 3rd Ed."
+            }, {
+                category: "Head & Neck Anatomy & Histology",
+                stem: "Which of the following structures passes through the foramen spinosum?",
+                options: ["Maxillary nerve (V2)", "Mandibular nerve (V3)", "Middle meningeal artery", "Ophthalmic artery"],
+                correct: 2,
+                difficulty: "Medium",
+                explanation: "The middle meningeal artery and the meningeal branch of the mandibular nerve pass through the foramen spinosum.",
+                reference: "Gray's Anatomy for Students, 4th Ed."
+            }, {
+                category: "Head & Neck Anatomy & Histology",
+                stem: "A patient experiences sensory loss over the skin of the angle of the mandible. Which nerve is most likely responsible for this area?",
+                options: ["Great auricular nerve", "Mental nerve", "Auriculotemporal nerve", "Buccal nerve"],
+                correct: 0,
+                difficulty: "Hard",
+                explanation: "The skin over the angle of the mandible and the lower parotid region is innervated by the great auricular nerve (C2, C3).",
+                reference: "Gray's Anatomy for Students, 4th Ed."
+            }, {
+                category: "Head & Neck Anatomy & Histology",
+                stem: "Which of the following histologically characterizes the junctional epithelium of healthy gingiva?",
+                options: [
+                    "Stratified squamous keratinized epithelium with long rete pegs",
+                    "Stratified squamous non-keratinized epithelium with no rete pegs",
+                    "Simple columnar epithelium",
+                    "Pseudostratified ciliated columnar epithelium"
+                ],
+                correct: 1,
+                difficulty: "Hard",
+                explanation: "In a healthy state, the junctional epithelium consists of stratified squamous non-keratinized epithelium with a smooth interface (no rete pegs).",
+                reference: "Ten Cate's Oral Histology, 9th Ed."
+            }, {
+                category: "Head & Neck Anatomy & Histology",
+                stem: "A patient presents with a swelling in the submandibular triangle. During dissection, the clinician identifies a muscle forming the floor of the mouth. Which muscle is this?",
+                options: ["Geniohyoid", "Mylohyoid", "Digastric", "Stylohyoid"],
+                correct: 1,
+                difficulty: "Medium",
+                explanation: "The mylohyoid muscle forms the muscular floor of the mouth (diaphragma oris) and separates the sublingual and submandibular spaces.",
+                reference: "Netter's Head and Neck Anatomy, 3rd Ed."
+            }, {
+                category: "Head & Neck Anatomy & Histology",
+                stem: "Which salivary gland is purely serous in its secretion?",
+                options: ["Parotid gland", "Submandibular gland", "Sublingual gland", "Von Ebner's glands"],
+                correct: 0,
+                difficulty: "Medium",
+                explanation: "The parotid gland is a purely serous salivary gland in adults.",
+                reference: "Ten Cate's Oral Histology, 9th Ed."
+            }, {
+                category: "Head & Neck Anatomy & Histology",
+                stem: "An infection in the infratemporal fossa can spread directly into the orbit via which anatomical pathway?",
+                options: ["Superior orbital fissure", "Inferior orbital fissure", "Foramen rotundum", "Optic canal"],
+                correct: 1,
+                difficulty: "Hard",
+                explanation: "The infratemporal fossa communicates with the orbit directly through the inferior orbital fissure.",
+                reference: "Gray's Anatomy for Students, 4th Ed."
+            }, {
+                category: "Head & Neck Anatomy & Histology",
+                stem: "Histologically, the cell-rich zone of the dental pulp is characterized by an abundance of which cell type?",
+                options: ["Odontoblasts", "Fibroblasts", "Undifferentiated mesenchymal cells", "Macrophages"],
+                correct: 1,
+                difficulty: "Hard",
+                explanation: "The cell-rich zone of the dental pulp contains a high density of fibroblasts and undifferentiated mesenchymal cells.",
+                reference: "Ten Cate's Oral Histology, 9th Ed."
+            }, {
+                category: "Head & Neck Anatomy & Histology",
+                stem: "Which lymph node group directly receives primary lymphatic drainage from the tip of the tongue?",
+                options: ["Submental lymph nodes", "Submandibular lymph nodes", "Deep cervical lymph nodes",
+                    "Retropharyngeal lymph nodes"
+                ],
+                correct: 0,
+                difficulty: "Hard",
+                explanation: "The tip of the tongue drains primarily and directly into the submental lymph nodes.",
+                reference: "Gray's Anatomy for Students, 4th Ed."
+            },
+
+            // ---- 2. PHYSIOLOGY / BIOLOGY / DEVELOPMENT (3) ----
+            {
+                category: "Physiology / Biology / Development",
+                stem: "Which hormone is primarily responsible for stimulating osteoclast activity and increasing blood calcium levels?",
+                options: ["Calcitonin", "Parathyroid hormone (PTH)", "Thyroxine", "Growth hormone"],
+                correct: 1,
+                difficulty: "Medium",
+                explanation: "Parathyroid hormone (PTH) stimulates osteoclasts to resorb bone and release calcium into the bloodstream.",
+                reference: "Guyton & Hall Physiology, 14th Ed."
+            }, {
+                category: "Physiology / Biology / Development",
+                stem: "During embryonic development, the dental lamina is derived from which embryonic tissue layer?",
+                options: ["Ectoderm", "Mesoderm", "Endoderm", "Ectomesenchyme"],
+                correct: 0,
+                difficulty: "Hard",
+                explanation: "The dental lamina, which initiates tooth development, is derived from the oral epithelium, which is of ectodermal origin.",
+                reference: "Ten Cate's Oral Histology, 9th Ed."
+            }, {
+                category: "Physiology / Biology / Development",
+                stem: "A patient has a normal platelet count but prolonged Prothrombin Time (PT). Which clotting factor is most likely affected?",
+                options: ["Factor VIII", "Factor IX", "Factor VII", "Factor XI"],
+                correct: 2,
+                difficulty: "Hard",
+                explanation: "PT assesses the extrinsic pathway, in which Factor VII is the unique factor.",
+                reference: "Guyton & Hall Physiology, 14th Ed."
+            },
+
+            // ---- 3. DENTAL ANATOMY & OCCLUSION (5) ----
+            {
+                category: "Dental Anatomy & Occlusion",
+                stem: "Which permanent tooth has a characteristic lingual cusp that is non-functional and much smaller than its buccal cusp, often presenting with a mesiolingual developmental groove?",
+                options: ["Maxillary first premolar", "Mandibular first premolar", "Mandibular second premolar",
+                    "Maxillary second premolar"
+                ],
+                correct: 1,
+                difficulty: "Medium",
+                explanation: "The mandibular first premolar features a very small, non-functional lingual cusp and a mesiolingual groove.",
+                reference: "Wheeler's Dental Anatomy, 11th Ed."
+            }, {
+                category: "Dental Anatomy & Occlusion",
+                stem: "From Centric Relation contact, a patient slides their mandible anterosuperiorly to reach Maximum Intercuspation. What is this slide called, and what is its average distance?",
+                options: ["Centric slide, 3-4 mm", "Centric slide, 1-2 mm", "Protrusive slide, 3-4 mm",
+                    "Lateral slide, 2-3 mm"
+                ],
+                correct: 1,
+                difficulty: "Medium",
+                explanation: "The transition from Centric Relation to Maximum Intercuspation is called the centric slide and averages 1-2 mm.",
+                reference: "Okeson's Management of TMD, 8th Ed."
+            }, {
+                category: "Dental Anatomy & Occlusion",
+                stem: "Which tooth is most likely to exhibit a 'C-shaped' canal configuration?",
+                options: ["Mandibular first molar", "Mandibular second molar", "Maxillary first molar",
+                    "Mandibular first premolar"
+                ],
+                correct: 1,
+                difficulty: "Medium",
+                explanation: "C-shaped canals are most common in mandibular second molars.",
+                reference: "Cohen's Pathways of the Pulp, 12th Ed."
+            }, {
+                category: "Dental Anatomy & Occlusion",
+                stem: "In a patient with a Class I canine relationship, which tooth/teeth does the maxillary canine occlude with during lateral excursive movements on the working side in mutually protected occlusion?",
+                options: ["Mandibular canine and first premolar", "Mandibular canine only",
+                    "Mandibular lateral incisor and canine", "Mandibular first and second premolar"
+                ],
+                correct: 0,
+                difficulty: "Medium",
+                explanation: "In Class I, the maxillary canine occludes between the mandibular canine and mandibular first premolar.",
+                reference: "Wheeler's Dental Anatomy, 11th Ed."
+            }, {
+                category: "Dental Anatomy & Occlusion",
+                stem: "Which permanent tooth has the longest root in the dental arch?",
+                options: ["Maxillary canine", "Mandibular canine", "Maxillary central incisor",
+                    "Mandibular first premolar"
+                ],
+                correct: 0,
+                difficulty: "Easy",
+                explanation: "The maxillary canine has the longest root of any tooth in the human dentition.",
+                reference: "Wheeler's Dental Anatomy, 11th Ed."
+            },
+
+            // ---- 4. DENTAL PUBLIC HEALTH & EPIDEMIOLOGY (5) ----
+            {
+                category: "Dental Public Health & Epidemiology",
+                stem: "In a dental epidemiologic study, what does the 'D' in the DMFT index stand for when scoring a permanent tooth?",
+                options: ["Decalcified", "Decayed", "Developmental defect", "Dentin exposure"],
+                correct: 1,
+                difficulty: "Easy",
+                explanation: "In the DMFT (Decayed, Missing, Filled Teeth) index, the 'D' stands for 'Decayed', indicating active untreated caries.",
+                reference: "Dental Public Health, Nathe, 4th Ed."
+            }, {
+                category: "Dental Public Health & Epidemiology",
+                stem: "According to World Health Organization (WHO) standards, what is the optimum level of fluoride in community drinking water for the prevention of dental caries?",
+                options: ["0.1 – 0.3 ppm", "0.7 – 1.2 ppm", "1.5 – 2.0 ppm", "2.5 – 4.0 ppm"],
+                correct: 1,
+                difficulty: "Easy",
+                explanation: "The optimal concentration of fluoride in drinking water to prevent caries while minimizing fluorosis is 0.7 to 1.2 ppm.",
+                reference: "Burt & Eklund's Dentistry, 6th Ed."
+            }, {
+                category: "Dental Public Health & Epidemiology",
+                stem: "A public health dentist wants to evaluate a school-based fluoride program. Which study design is most appropriate for establishing a causal relationship between the intervention and the reduction of caries?",
+                options: ["Cross-sectional study", "Case-control study", "Randomized controlled trial (RCT)",
+                    "Ecological study"
+                ],
+                correct: 2,
+                difficulty: "Medium",
+                explanation: "A randomized controlled trial (RCT) is the gold standard in epidemiological and clinical research to establish a causal relationship.",
+                reference: "Dental Public Health, Nathe, 4th Ed."
+            }, {
+                category: "Dental Public Health & Epidemiology",
+                stem: "Which index is most commonly used to assess the prevalence and severity of dental fluorosis in a population?",
+                options: ["Gingival Index (GI)", "Dean's Fluorosis Index", "Community Periodontal Index (CPI)",
+                    "Plaque Index (PI)"
+                ],
+                correct: 1,
+                difficulty: "Easy",
+                explanation: "Dean's Fluorosis Index is the standard epidemiological index used to classify and score the severity of dental fluorosis.",
+                reference: "Burt & Eklund's Dentistry, 6th Ed."
+            }, {
+                category: "Dental Public Health & Epidemiology",
+                stem: "What is the primary objective of 'Secondary Prevention' in dental public health?",
+                options: [
+                    "To prevent the onset of disease through health promotion",
+                    "To arrest an ongoing disease process and prevent recurrence (e.g., fillings, scaling)",
+                    "To limit disability and rehabilitate function (e.g., crowns, bridges, dentures)",
+                    "To eliminate the disease vector from the environment"
+                ],
+                correct: 1,
+                difficulty: "Medium",
+                explanation: "Secondary prevention aims to detect and treat a disease early in its course to arrest progress and prevent further damage.",
+                reference: "Dental Public Health, Nathe, 4th Ed."
+            },
+
+            // ---- 5. INFECTION CONTROL / PATIENT SAFETY (5) ----
+            {
+                category: "Infection Control / Patient Safety",
+                stem: "Which of the following parameters represents the minimum standard condition for gravity displacement steam sterilization (autoclaving) of wrapped dental instruments?",
+                options: ["121°C (250°F) at 15 psi for 30 minutes", "134°C (273°F) at 30 psi for 3 minutes",
+                    "160°C (320°F) for 2 hours", "121°C (250°F) at 10 psi for 15 minutes"
+                ],
+                correct: 0,
+                difficulty: "Medium",
+                explanation: "The standard parameter for steam sterilization in a gravity displacement autoclave is 121°C at 15 psi for 30 minutes.",
+                reference: "Infection Control for Dental Team, 6th Ed."
+            }, {
+                category: "Infection Control / Patient Safety",
+                stem: "Which biological indicator is used to monitor the efficacy of steam sterilization (autoclave) in a dental clinic?",
+                options: ["Bacillus atrophaeus spores", "Geobacillus stearothermophilus spores",
+                    "Mycobacterium tuberculosis", "Clostridium difficile spores"
+                ],
+                correct: 1,
+                difficulty: "Medium",
+                explanation: "Geobacillus stearothermophilus spores are highly resistant to heat and are the standard biological indicator for steam sterilizers.",
+                reference: "Infection Control for Dental Team, 6th Ed."
+            }, {
+                category: "Infection Control / Patient Safety",
+                stem: "Following a needle-stick injury with a patient positive for Hepatitis B virus (HBV), what is the first immediate step the dental healthcare worker should take?",
+                options: ["Administer Hepatitis B immunoglobulin (HBIG)",
+                    "Squeeze the wound to induce bleeding and wash it with soap and water",
+                    "Wash the exposure site immediately with soap and water",
+                    "Report to the occupational health center for blood testing"
+                ],
+                correct: 2,
+                difficulty: "Easy",
+                explanation: "The first immediate action after a needle-stick or sharp injury is to wash the wound thoroughly with soap and water.",
+                reference: "CDC Guidelines for Infection Control"
+            }, {
+                category: "Infection Control / Patient Safety",
+                stem: "According to CDC and WHO guidelines, what is the maximum allowable level of heterotrophic bacteria in routine dental unit waterline (DUWL) output?",
+                options: ["Less than 50 CFU/mL", "Less than 200 CFU/mL", "Less than 500 CFU/mL",
+                    "Less than 1000 CFU/mL"
+                ],
+                correct: 2,
+                difficulty: "Medium",
+                explanation: "CDC guidelines state that water used for routine non-surgical dental procedures should meet drinking water standards, ≤ 500 CFU/mL.",
+                reference: "CDC Guidelines for Infection Control"
+            }, {
+                category: "Infection Control / Patient Safety",
+                stem: "Which chemical agent is classified as a high-level disinfectant capable of destroying bacterial spores when used for the appropriate contact time?",
+                options: ["Sodium hypochlorite (5.25%)", "Glutaraldehyde (2%)", "Isopropyl alcohol (70%)",
+                    "Chlorhexidine gluconate (4%)"
+                ],
+                correct: 1,
+                difficulty: "Medium",
+                explanation: "Glutaraldehyde (typically 2%) is a high-level disinfectant and chemical sterilant that can kill bacterial spores with adequate contact time.",
+                reference: "Infection Control for Dental Team, 6th Ed."
+            },
+
+            // ---- 6. BIOETHICS, PROFESSIONALISM, BEHAVIORAL SCI (4) ----
+            {
+                category: "Bioethics, Professionalism, Behavioral Sci",
+                stem: "A dentist recommends extracting a restorable tooth solely because the patient has financial constraints and cannot afford a crown. The patient wants to save the tooth, but the dentist refuses. Which ethical principle is primarily violated?",
+                options: ["Autonomy", "Beneficence", "Non-maleficence", "Justice"],
+                correct: 2,
+                difficulty: "Medium",
+                explanation: "The dentist violated Non-maleficence ('do no harm') by performing an irreversible, unnecessary extraction on a restorable tooth.",
+                reference: "SCFHS Code of Ethics / ADA Principles"
+            }, {
+                category: "Bioethics, Professionalism, Behavioral Sci",
+                stem: "Which of the following describes the ethical concept of 'Paternalism' in dental practice?",
+                options: [
+                    "The patient makes all decisions independently",
+                    "The dentist makes decisions for the patient's welfare without their active consent, assuming they know best",
+                    "The dentist and patient share the decision-making process",
+                    "The dentist delegates clinical decisions to the patient's family members"
+                ],
+                correct: 1,
+                difficulty: "Easy",
+                explanation: "Paternalism undermines patient autonomy by making clinical decisions on behalf of the patient.",
+                reference: "SCFHS Code of Ethics / ADA Principles"
+            }, {
+                category: "Bioethics, Professionalism, Behavioral Sci",
+                stem: "A clinical trial is being conducted. A patient agrees to participate but decides to withdraw midway. The dentist threatens to stop providing routine care. This violates which core element of informed consent?",
+                options: ["Disclosure of information", "Competence of the patient", "Voluntariness",
+                    "Comprehension of risks"
+                ],
+                correct: 2,
+                difficulty: "Medium",
+                explanation: "Voluntariness is a fundamental component of informed consent; patients must be free to withdraw without coercion.",
+                reference: "SCFHS Code of Ethics / Declaration of Helsinki"
+            }, {
+                category: "Bioethics, Professionalism, Behavioral Sci",
+                stem: "A dentist notices that a colleague in the same clinic is performing substandard treatments while under the influence of alcohol. Ethically and professionally, what is the most appropriate initial action?",
+                options: [
+                    "Ignore it to maintain a good relationship",
+                    "Report the colleague immediately to the licensing board (SCFHS) without speaking to them",
+                    "Address the issue with the clinic manager or clinical director to ensure patient safety",
+                    "Post about the colleague's behavior anonymously on social media"
+                ],
+                correct: 2,
+                difficulty: "Medium",
+                explanation: "Professionalism and patient safety dictate that the immediate threat to patients must be addressed with a supervisor.",
+                reference: "SCFHS Code of Ethics"
+            },
+
+            // ---- 7. ENDODONTICS (9) ----
+            {
+                category: "Endodontics",
+                stem: "A 34-year-old female presents with spontaneous, lingering pain to cold on tooth #14. Cold testing produces sharp pain that lingers for 45 seconds after removal. The tooth is not tender to percussion, and radiograph reveals normal PDL. What is the pulpal and apical diagnosis?",
+                options: ["Symptomatic irreversible pulpitis, Normal apical tissues",
+                    "Symptomatic irreversible pulpitis, Symptomatic apical periodontitis",
+                    "Reversible pulpitis, Normal apical tissues", "Pulp necrosis, Normal apical tissues"
+                ],
+                correct: 0,
+                difficulty: "Medium",
+                explanation: "Lingering pain to thermal stimulus (>15s) indicates symptomatic irreversible pulpitis. No percussion tenderness and normal PDL means normal apical tissues.",
+                reference: "Cohen's Pathways of the Pulp, 12th Ed."
+            }, {
+                category: "Endodontics",
+                stem: "During root canal treatment of a maxillary first molar, the MB2 canal is typically located in which direction relative to the main MB1 canal?",
+                options: ["Mesio-buccally", "Lingually/Palatally", "Distally", "Mesio-lingually"],
+                correct: 3,
+                difficulty: "Hard",
+                explanation: "The MB2 canal is located mesiolingually (palatally) to the main MB1 canal, along the groove connecting MB1 and palatal orifices.",
+                reference: "Cohen's Pathways of the Pulp, 12th Ed."
+            }, {
+                category: "Endodontics",
+                stem: "Which irrigant is primarily used in endodontics to dissolve inorganic components and remove the smear layer?",
+                options: ["Sodium hypochlorite (NaOCl)", "Ethylenediaminetetraacetic acid (EDTA)",
+                    "Chlorhexidine gluconate (CHX)", "Hydrogen peroxide"
+                ],
+                correct: 1,
+                difficulty: "Easy",
+                explanation: "EDTA is a chelating agent that removes the inorganic portion of the smear layer. NaOCl dissolves organic tissue.",
+                reference: "Cohen's Pathways of the Pulp, 12th Ed."
+            }, {
+                category: "Endodontics",
+                stem: "A patient presents with a localized fluctuant swelling associated with a necrotic, non-vital tooth #11. What is the most appropriate initial management to achieve relief?",
+                options: ["Prescribe systemic antibiotics and defer treatment",
+                    "Perform emergency access cavity preparation to initiate drainage through the root canal",
+                    "Perform a surgical apicoectomy", "Perform immediate extraction"
+                ],
+                correct: 1,
+                difficulty: "Medium",
+                explanation: "For a localized fluctuant swelling of pulpal origin, the first-line treatment is to achieve drainage through the root canal via access cavity preparation.",
+                reference: "Cohen's Pathways of the Pulp, 12th Ed."
+            }, {
+                category: "Endodontics",
+                stem: "An 18-year-old male presents with an asymptomatic, vital horizontal root fracture in the middle third of tooth #21 with minimal mobility. What is the most appropriate immediate treatment?",
+                options: ["Perform immediate root canal treatment", "Extract the tooth and place an implant",
+                    "Flexible splinting for 4 weeks and monitor vitality",
+                    "Surgically remove the apical segment"
+                ],
+                correct: 2,
+                difficulty: "Medium",
+                explanation: "For a vital, minimally displaced horizontal root fracture in the middle third, flexible splinting for 4 weeks and monitoring pulp vitality is recommended.",
+                reference: "IADT Guidelines for Traumatic Dental Injuries"
+            }, {
+                category: "Endodontics",
+                stem: "Which material is most biocompatible and widely used for root-end filling during endodontic microsurgery due to its ability to promote cementum deposition?",
+                options: ["Amalgam", "SuperEBA", "Mineral Trioxide Aggregate (MTA)", "Glass ionomer cement"],
+                correct: 2,
+                difficulty: "Easy",
+                explanation: "MTA is highly biocompatible, provides an excellent seal, and promotes regeneration of surrounding periodontal tissues.",
+                reference: "Cohen's Pathways of the Pulp, 12th Ed."
+            }, {
+                category: "Endodontics",
+                stem: "What is the primary cause of endodontic treatment failure?",
+                options: ["Inadequate root canal obturation",
+                    "Incomplete cleaning and disinfection of the root canal system",
+                    "Over-instrumentation beyond the apex", "Improper choice of sealer"
+                ],
+                correct: 1,
+                difficulty: "Easy",
+                explanation: "The persistence of microorganisms due to incomplete cleaning and disinfection of the root canal system is the primary cause of endodontic failure.",
+                reference: "Cohen's Pathways of the Pulp, 12th Ed."
+            }, {
+                category: "Endodontics",
+                stem: "During caries removal on tooth #36, a small 0.5 mm exposure of healthy pulp occurs. The tooth had no history of spontaneous pain and normal thermal response. What is the most appropriate management?",
+                options: ["Direct pulp capping with MTA", "Indirect pulp capping with GIC", "Pulpotomy",
+                    "Pulpectomy"
+                ],
+                correct: 0,
+                difficulty: "Easy",
+                explanation: "A small mechanical or clean exposure in a vital, asymptomatic tooth is best managed by direct pulp capping, preferably with MTA.",
+                reference: "Cohen's Pathways of the Pulp, 12th Ed."
+            }, {
+                category: "Endodontics",
+                stem: "Which method is most accurate for measuring the working length of a root canal during endodontic treatment?",
+                options: ["Digital tactile sensation", "Radiographic estimation", "Electronic apex locator (EAL)",
+                    "Average anatomical length charts"
+                ],
+                correct: 2,
+                difficulty: "Easy",
+                explanation: "Electronic apex locators (EALs) are highly accurate (>90%) in identifying the apical constriction.",
+                reference: "Cohen's Pathways of the Pulp, 12th Ed."
+            },
+
+            // ---- 8. OPERATIVE DENTISTRY (11) ----
+            {
+                category: "Operative Dentistry",
+                stem: "Which bonding generation represents the 'self-etch' 2-step system (acidic primer + adhesive) that does not require a separate phosphoric acid etching step?",
+                options: ["4th generation", "5th generation", "6th generation", "7th generation"],
+                correct: 2,
+                difficulty: "Hard",
+                explanation: "The 6th generation adhesives are two-step self-etch systems (acidic primer followed by adhesive), eliminating the separate phosphoric acid rinsing step.",
+                reference: "Sturdevant's Operative Dentistry, 7th Ed."
+            }, {
+                category: "Operative Dentistry",
+                stem: "A patient presents with a deep Class II cavity on tooth #46. The clinician decides to place a glass ionomer liner under a composite restoration. What is this restorative technique called?",
+                options: ["Sandwich technique", "Centripetal buildup technique", "Incremental placement technique",
+                    "Tunnel preparation technique"
+                ],
+                correct: 0,
+                difficulty: "Easy",
+                explanation: "The 'sandwich technique' involves placing a glass ionomer cement (GIC) as a base or liner under a composite restoration.",
+                reference: "Sturdevant's Operative Dentistry, 7th Ed."
+            }, {
+                category: "Operative Dentistry",
+                stem: "Which classification according to G.V. Black describes a carious lesion occurring on the gingival third of the facial or lingual surfaces of all teeth?",
+                options: ["Class III", "Class IV", "Class V", "Class VI"],
+                correct: 2,
+                difficulty: "Easy",
+                explanation: "Class V lesions are carious or non-carious lesions occurring on the gingival (cervical) third of the facial or lingual surfaces.",
+                reference: "Sturdevant's Operative Dentistry, 7th Ed."
+            }, {
+                category: "Operative Dentistry",
+                stem: "What is the primary clinical advantage of resin-modified glass ionomer cement (RMGIC) over traditional glass ionomer cement?",
+                options: ["Higher aesthetic translucency",
+                    "Increased initial strength and rapid command set via light activation",
+                    "Higher fluoride release", "Lower coefficient of thermal expansion"
+                ],
+                correct: 1,
+                difficulty: "Medium",
+                explanation: "RMGIC contains resin monomers that allow for a light-cured rapid command set, providing higher initial strength and fracture toughness.",
+                reference: "Phillips' Science of Dental Materials, 13th Ed."
+            }, {
+                category: "Operative Dentistry",
+                stem: "A clinician is preparing a Class II cavity for amalgam. What is the minimum pulpal depth required to provide adequate resistance form for the amalgam material?",
+                options: ["0.5 – 1.0 mm", "1.5 – 2.0 mm", "2.5 – 3.0 mm", "3.5 – 4.0 mm"],
+                correct: 1,
+                difficulty: "Easy",
+                explanation: "A minimum thickness of 1.5 to 2.0 mm of amalgam is required to resist occlusal forces and prevent bulk fracture.",
+                reference: "Sturdevant's Operative Dentistry, 7th Ed."
+            }, {
+                category: "Operative Dentistry",
+                stem: "Which of the following describes the 'C-factor' (Configuration Factor) in composite restorations?",
+                options: ["Ratio of bonded to unbonded tooth surfaces", "Ratio of unbonded to bonded tooth surfaces",
+                    "The polymerization shrinkage rate of composite resin",
+                    "The conversion rate of resin monomers"
+                ],
+                correct: 0,
+                difficulty: "Hard",
+                explanation: "C-factor is the ratio of bonded to unbonded (free) surfaces in a cavity. A higher C-factor results in greater polymerization shrinkage stress.",
+                reference: "Sturdevant's Operative Dentistry, 7th Ed."
+            }, {
+                category: "Operative Dentistry",
+                stem: "Which dental material exhibits 'coefficient of thermal expansion' closest to that of natural tooth structure?",
+                options: ["Composite resin", "Dental amalgam", "Glass ionomer cement", "Dental porcelain"],
+                correct: 2,
+                difficulty: "Hard",
+                explanation: "Glass ionomer cements have a coefficient of thermal expansion very close to that of natural enamel and dentin.",
+                reference: "Phillips' Science of Dental Materials, 13th Ed."
+            }, {
+                category: "Operative Dentistry",
+                stem: "A patient complains of sensitivity on tooth #24 during brushing. Clinical examination reveals a shallow, wedge-shaped cervical defect with sharp margins, without caries. What is the most likely diagnosis?",
+                options: ["Attrition", "Abrasion", "Abfraction", "Erosion"],
+                correct: 2,
+                difficulty: "Medium",
+                explanation: "Abfraction is a wedge-shaped cervical lesion with sharp margins caused by biomechanical loading forces (flexure of the tooth during occlusal stress).",
+                reference: "Sturdevant's Operative Dentistry, 7th Ed."
+            }, {
+                category: "Operative Dentistry",
+                stem: "To ensure effective polymerisation of a 2 mm increment of composite resin, what is the minimum light intensity (irradiance) required from a LED curing light?",
+                options: ["100 mW/cm²", "400 mW/cm²", "1000 mW/cm²", "2000 mW/cm²"],
+                correct: 1,
+                difficulty: "Hard",
+                explanation: "The clinical minimum irradiance required to properly cure most standard composite resins in 2 mm increments is 400 mW/cm².",
+                reference: "Phillips' Science of Dental Materials, 13th Ed."
+            }, {
+                category: "Operative Dentistry",
+                stem: "Which of the following is the primary reason for placing a bevel on the cavosurface margins of an anterior composite preparation?",
+                options: [
+                    "To increase the resistance form of the restoration",
+                    "To expose enamel rod end-cuts for a stronger acid-etch bond and improve aesthetic blending",
+                    "To prevent microleakage under the gingival margin",
+                    "To simplify the placement of the matrix band"
+                ],
+                correct: 1,
+                difficulty: "Medium",
+                explanation: "Beveling anterior enamel margins exposes the ends of enamel rods, which are etched more effectively, leading to a stronger bond and aesthetic transition.",
+                reference: "Sturdevant's Operative Dentistry, 7th Ed."
+            }, {
+                category: "Operative Dentistry",
+                stem: "During the preparation of a deep cavity, what is the 'remaining dentin thickness' (RDT) below which pulpal inflammatory response increases significantly if no protective liner is placed?",
+                options: ["2.5 mm", "2.0 mm", "1.5 mm", "0.5 mm"],
+                correct: 3,
+                difficulty: "Hard",
+                explanation: "When RDT is 0.5 mm or less, pulpal response increases significantly, and a biocompatible liner is highly recommended.",
+                reference: "Sturdevant's Operative Dentistry, 7th Ed."
+            },
+
+            // ---- 9. ORAL & MAXILLOFACIAL SURGERY (7) ----
+            {
+                category: "Oral & Maxillofacial Surgery",
+                stem: "Which surgical blade is highly recommended and specifically designed for performing an incision to puncture and drain a fluctuant fascial space abscess?",
+                options: ["No. 10 blade", "No. 11 blade", "No. 12 blade", "No. 15 blade"],
+                correct: 1,
+                difficulty: "Easy",
+                explanation: "The No. 11 blade is a pointed, straight-edged blade ideal for stab incisions required to puncture a fluctuant abscess.",
+                reference: "Contemporary Oral Surgery, Hupp, 7th Ed."
+            }, {
+                category: "Oral & Maxillofacial Surgery",
+                stem: "During the extraction of a mandibular first molar with highly divergent and intact roots, which technique should the surgeon utilize to prevent root fracture?",
+                options: ["Use of cowhorn forceps with heavy apical force",
+                    "Surgical sectioning of the tooth into mesial and distal root segments",
+                    "Aggressive buccal luxation using elevator instruments",
+                    "Application of rotational forces using universal forceps"
+                ],
+                correct: 1,
+                difficulty: "Medium",
+                explanation: "For teeth with divergent roots, sectioning the molar into mesial and distal segments allows each root to be luxated and extracted independently.",
+                reference: "Contemporary Oral Surgery, Hupp, 7th Ed."
+            }, {
+                category: "Oral & Maxillofacial Surgery",
+                stem: "A 6-year-old child presents with a non-displaced unilateral subcondylar fracture of the mandible. The occlusion is completely unaltered. What is the most appropriate management?",
+                options: ["Immediate open reduction and internal fixation (ORIF)",
+                    "Maxillomandibular fixation (MMF) for 6 weeks",
+                    "Conservative management with a soft diet, observation, and active physical therapy",
+                    "Surgical condyle removal"
+                ],
+                correct: 2,
+                difficulty: "Hard",
+                explanation: "In children, non-displaced condylar fractures with normal occlusion are treated conservatively with a soft diet and close observation.",
+                reference: "Contemporary Oral Surgery, Hupp, 7th Ed."
+            }, {
+                category: "Oral & Maxillofacial Surgery",
+                stem: "Which surgical forceps is designed specifically for the extraction of maxillary premolars?",
+                options: ["No. 150 (Universal Maxillary)", "No. 151 (Universal Mandibular)", "No. 88L (Cowhorn left)",
+                    "No. 23 (Cowhorn mandibular)"
+                ],
+                correct: 0,
+                difficulty: "Easy",
+                explanation: "The No. 150 forceps is a universal maxillary forceps designed for the extraction of single-rooted maxillary teeth, including premolars.",
+                reference: "Contemporary Oral Surgery, Hupp, 7th Ed."
+            }, {
+                category: "Oral & Maxillofacial Surgery",
+                stem: "A patient presents with severe pain 3 days following the extraction of tooth #46. The extraction socket is empty and void of a blood clot, revealing exposed bone. What is the primary diagnosis?",
+                options: ["Osteomyelitis of the mandible", "Alveolar osteitis (Dry socket)",
+                    "Myofascial pain dysfunction", "Acute alveolar abscess"
+                ],
+                correct: 1,
+                difficulty: "Easy",
+                explanation: "Alveolar osteitis (dry socket) typically presents 3 to 4 days post-extraction with severe pain due to premature clot lysis.",
+                reference: "Contemporary Oral Surgery, Hupp, 7th Ed."
+            }, {
+                category: "Oral & Maxillofacial Surgery",
+                stem: "What is the most appropriate active clinical management for a patient diagnosed with mild localized alveolar osteitis (dry socket)?",
+                options: ["Aggressive surgical curettage of the socket to induce fresh bleeding",
+                    "Prescribing high-dose systemic antibiotics",
+                    "Gentle irrigation with warm saline and placement of a sedative dressing",
+                    "Immediate placement of a bone graft"
+                ],
+                correct: 2,
+                difficulty: "Medium",
+                explanation: "Treatment of dry socket is palliative: gentle irrigation to remove debris followed by placing a sedative dressing to protect exposed nerve endings.",
+                reference: "Contemporary Oral Surgery, Hupp, 7th Ed."
+            }, {
+                category: "Oral & Maxillofacial Surgery",
+                stem: "A patient taking 81 mg of aspirin daily for cardioprotection is scheduled for a simple extraction. What is the correct management strategy for this patient?",
+                options: [
+                    "Stop the aspirin 7 days before the surgery",
+                    "Continue aspirin therapy and manage bleeding with local hemostatic measures",
+                    "Consult his cardiologist to switch him to heparin before the procedure",
+                    "Halve the aspirin dose to 40 mg for 3 days prior to the extraction"
+                ],
+                correct: 1,
+                difficulty: "Hard",
+                explanation: "For patients on low-dose aspirin, the risk of cardiovascular events from stopping aspirin far outweighs the risk of localized postoperative bleeding.",
+                reference: "Contemporary Oral Surgery, Hupp, 7th Ed."
+            },
+
+            // ---- 10. ORAL MEDICINE & DIAGNOSTIC SCIENCES (8) ----
+            {
+                category: "Oral Medicine & Diagnostic Sciences",
+                stem: "A 45-year-old patient presents with a painless, white patch on the lateral tongue border that cannot be scraped off. What is the most likely clinical diagnosis?",
+                options: ["Oral Candidiasis", "Leukoplakia", "Lichen planus", "Geographic tongue"],
+                correct: 1,
+                difficulty: "Medium",
+                explanation: "Leukoplakia is defined as a white patch or plaque that cannot be scraped off or characterized as any other disease, requiring biopsy.",
+                reference: "Oral Pathology, Neville, 4th Ed."
+            }, {
+                category: "Oral Medicine & Diagnostic Sciences",
+                stem: "A panoramic radiograph of an asymptomatic 18-year-old male reveals a large, well-defined, multilocular radiolucency in the posterior mandible, causing displacement of the third molar. The lesion has a 'soap bubble' appearance. What is the most likely diagnosis?",
+                options: ["Ameloblastoma", "Dentigerous cyst", "Radicular cyst", "Odontogenic keratocyst (OKC)"],
+                correct: 0,
+                difficulty: "Hard",
+                explanation: "Ameloblastoma is a benign but locally aggressive odontogenic tumor most commonly found in the posterior mandible, presenting as a multilocular radiolucency.",
+                reference: "Oral Pathology, Neville, 4th Ed."
+            }, {
+                category: "Oral Medicine & Diagnostic Sciences",
+                stem: "What is the most common benign salivary gland tumor, typically occurring on the hard palate as a painless, firm, slow-growing mass?",
+                options: ["Mucoepidermoid carcinoma", "Warthin's tumor", "Pleomorphic adenoma",
+                    "Adenoid cystic carcinoma"
+                ],
+                correct: 2,
+                difficulty: "Medium",
+                explanation: "Pleomorphic adenoma (benign mixed tumor) is the most common benign salivary gland tumor, most frequently occurring on the hard palate.",
+                reference: "Oral Pathology, Neville, 4th Ed."
+            }, {
+                category: "Oral Medicine & Diagnostic Sciences",
+                stem: "A patient presents with severe pain, bleeding gums, a fetid breath odor, and punched-out necrotic papillae covered by a grayish pseudomembrane. The patient is a heavy smoker and under stress. What is the most likely diagnosis?",
+                options: ["Chronic Periodontitis", "Aggressive Periodontitis", "Necrotizing Ulcerative Gingivitis (NUG)",
+                    "Herpetic Gingivostomatitis"
+                ],
+                correct: 2,
+                difficulty: "Medium",
+                explanation: "Punched-out papillae, metallic taste, pseudomembrane, and fetid odor in a stressed smoker is diagnostic for Necrotizing Ulcerative Gingivitis.",
+                reference: "Carranza's Clinical Periodontology, 13th Ed."
+            }, {
+                category: "Oral Medicine & Diagnostic Sciences",
+                stem: "A patient presents with targetoid, 'bullseye' cutaneous lesions and painful intraoral ulcerations with hemorrhagic crusting of the lips. The onset was sudden and followed a course of acyclovir. What is the most likely diagnosis?",
+                options: ["Erythema multiforme", "Pemphigus vulgaris", "Bullous pemphigoid",
+                    "Systemic lupus erythematosus"
+                ],
+                correct: 0,
+                difficulty: "Hard",
+                explanation: "Erythema multiforme is an acute hypersensitivity reaction characterized by targetoid cutaneous lesions and crusted, hemorrhagic lip ulcers.",
+                reference: "Oral Pathology, Neville, 4th Ed."
+            }, {
+                category: "Oral Medicine & Diagnostic Sciences",
+                stem: "Which radiographic appearance is highly characteristic of chronic osteomyelitis of the mandible?",
+                options: ["Ground glass appearance", "Moth-eaten radiolucency with areas of radiopacity (sequestra)",
+                    "Cotton-wool radiopacity", "Sunburst radiopacity"
+                ],
+                correct: 1,
+                difficulty: "Hard",
+                explanation: "Chronic osteomyelitis presents radiographically with a 'moth-eaten' pattern of bone destruction, containing radiopaque sequestra.",
+                reference: "Oral Radiology, White & Pharoah, 8th Ed."
+            }, {
+                category: "Oral Medicine & Diagnostic Sciences",
+                stem: "A 55-year-old female presents with painful, unilateral vesicular eruptions along the pathway of the mandibular nerve. What is the most likely diagnosis?",
+                options: ["Herpes simplex labialis", "Herpes zoster (Shingles)", "Coxsackievirus infection",
+                    "Aphthous stomatitis"
+                ],
+                correct: 1,
+                difficulty: "Medium",
+                explanation: "Herpes zoster (shingles) is caused by reactivation of varicella-zoster virus, presenting with painful, unilateral vesicular eruptions along a dermatome.",
+                reference: "Oral Pathology, Neville, 4th Ed."
+            }, {
+                category: "Oral Medicine & Diagnostic Sciences",
+                stem: "Clinical examination of a patient's buccal mucosa reveals bilateral, asymptomatic, lace-like white lines. What is this clinical sign called, and what condition does it represent?",
+                options: ["Koplik spots, Measles", "Wickham's striae, Lichen planus",
+                    "Nikolsky sign, Pemphigus vulgaris", "Epstein pearls, Neonates"
+                ],
+                correct: 1,
+                difficulty: "Easy",
+                explanation: "Lace-like white lines are Wickham's striae, which are diagnostic for the reticular form of oral lichen planus.",
+                reference: "Oral Pathology, Neville, 4th Ed."
+            },
+
+            // ---- 11. SPECIAL NEEDS / MEDICALLY COMPROMISED (4) ----
+            {
+                category: "Special Needs / Medically Compromised",
+                stem: "A diabetic patient presents for routine dental extractions. Laboratory results reveal an HbA1c value of 9.5%. What is the most appropriate management path?",
+                options: ["Proceed with the extraction under antibiotic coverage",
+                    "Defer elective treatment and refer the patient to their physician for glycemic control",
+                    "Perform the extraction and recommend a liquid diet",
+                    "Proceed with treatment but reduce the local anesthetic dose"
+                ],
+                correct: 1,
+                difficulty: "Medium",
+                explanation: "An HbA1c of 9.5% indicates poorly controlled diabetes. Elective surgical procedures should be deferred due to the high risk of poor wound healing.",
+                reference: "Dental Management of Medically Compromised, Little, 9th Ed."
+            }, {
+                category: "Special Needs / Medically Compromised",
+                stem: "A patient experienced a myocardial infarction (heart attack) 2 months ago and requires elective dental bridge work. What is the correct protocol?",
+                options: ["Proceed with treatment using epinephrine-free local anesthetic",
+                    "Defer all elective dental treatments for at least 6 months post-MI",
+                    "Proceed with treatment under conscious sedation",
+                    "Hospitalize the patient for the dental procedure"
+                ],
+                correct: 1,
+                difficulty: "Medium",
+                explanation: "Elective dental care is contraindicated for at least 6 months following a myocardial infarction due to high risk of re-infarction.",
+                reference: "Dental Management of Medically Compromised, Little, 9th Ed."
+            }, {
+                category: "Special Needs / Medically Compromised",
+                stem: "Which of the following medications is most strongly associated with drug-induced gingival hyperplasia?",
+                options: ["Aspirin", "Nifedipine", "Metformin", "Amoxicillin"],
+                correct: 1,
+                difficulty: "Easy",
+                explanation: "Nifedipine (calcium channel blocker) is one of the classic medications associated with drug-induced gingival enlargement.",
+                reference: "Dental Management of Medically Compromised, Little, 9th Ed."
+            }, {
+                category: "Special Needs / Medically Compromised",
+                stem: "An asthmatic patient experiences severe bronchospasm and wheezing in the dental chair. What is the first-line emergency medication to administer?",
+                options: ["Sublingual nitroglycerin", "Inhaled Albuterol (beta-2 agonist)",
+                    "Intravenous epinephrine", "Inhaled oxygen only"
+                ],
+                correct: 1,
+                difficulty: "Easy",
+                explanation: "Inhaled Albuterol is a rapid-acting beta-2 selective bronchodilator that is the immediate first-line treatment for acute asthmatic bronchospasms.",
+                reference: "Dental Management of Medically Compromised, Little, 9th Ed."
+            },
+
+            // ---- 12. PEDIATRIC DENTISTRY (7) ----
+            {
+                category: "Pediatric Dentistry",
+                stem: "In primary dentition, which tooth is typically the very first to erupt into the oral cavity?",
+                options: ["Maxillary central incisor", "Mandibular central incisor", "Mandibular first molar",
+                    "Maxillary lateral incisor"
+                ],
+                correct: 1,
+                difficulty: "Easy",
+                explanation: "The primary mandibular central incisor is typically the first tooth to erupt, usually around 6 months of age.",
+                reference: "Pediatric Dentistry, 6th Ed."
+            }, {
+                category: "Pediatric Dentistry",
+                stem: "Which of the following describes the 'Spedding Principle' regarding primary teeth restorations?",
+                options: [
+                    "The mandatory use of glass ionomer for all Class II preparations",
+                    "The utilization of stainless steel crowns for teeth with extensive multi-surface caries",
+                    "Performing direct pulp caps in all primary teeth",
+                    "The extraction of all primary teeth with pulp involvement"
+                ],
+                correct: 1,
+                difficulty: "Hard",
+                explanation: "The Spedding principle emphasizes that primary teeth with multi-surface decay should be restored with stainless steel crowns for durability.",
+                reference: "Pediatric Dentistry, 6th Ed."
+            }, {
+                category: "Pediatric Dentistry",
+                stem: "What is the recommended daily systemic fluoride supplementation for a healthy 4-year-old child living in a community with water fluoride levels less than 0.3 ppm?",
+                options: ["None", "0.25 mg/day", "0.50 mg/day", "1.00 mg/day"],
+                correct: 2,
+                difficulty: "Hard",
+                explanation: "For children aged 3 to 6 years in areas with water fluoride <0.3 ppm, the recommended supplement is 0.50 mg/day.",
+                reference: "Pediatric Dentistry, 6th Ed."
+            }, {
+                category: "Pediatric Dentistry",
+                stem: "A 9-year-old child presents with a permanent maxillary central incisor that was completely avulsed 30 minutes ago. The tooth has been kept in cold milk. What is the most appropriate immediate treatment?",
+                options: ["Perform immediate root canal therapy extraorally and then replant",
+                    "Gently rinse the tooth with saline, replant immediately, and apply a flexible splint for 2 weeks",
+                    "Place the tooth in formalin and refer to an oral surgeon",
+                    "Extract the remaining root fragments and place a space maintainer"
+                ],
+                correct: 1,
+                difficulty: "Medium",
+                explanation: "For an avulsed permanent tooth with extraoral time <60 minutes, immediate replantation after gentle rinsing and flexible splinting for 2 weeks is indicated.",
+                reference: "IADT Guidelines for Traumatic Dental Injuries"
+            }, {
+                category: "Pediatric Dentistry",
+                stem: "A primary second molar has a deep carious lesion. There is no history of spontaneous or night pain. The tooth shows a normal vital response to testing and no radiographic furcal radiolucency. During caries removal, a pulp exposure occurs. What is the treatment of choice?",
+                options: ["Direct pulp capping with Calcium Hydroxide", "Pulpotomy (using Formocresol or MTA)",
+                    "Pulpectomy (using ZOE fill)", "Extraction"
+                ],
+                correct: 1,
+                difficulty: "Medium",
+                explanation: "For a vital primary tooth with a carious exposure and no irreversible pulpitis, a pulpotomy is the treatment of choice to preserve radicular pulp vitality.",
+                reference: "Pediatric Dentistry, 6th Ed."
+            }, {
+                category: "Pediatric Dentistry",
+                stem: "A 4-year-old child lost their primary maxillary first molar due to caries. The primary second molar and primary canine are intact. What is the most appropriate space maintainer?",
+                options: ["Band and loop space maintainer", "Distal shoe space maintainer", "Nance appliance",
+                    "No space maintainer is needed"
+                ],
+                correct: 0,
+                difficulty: "Medium",
+                explanation: "A band and loop space maintainer is indicated for the unilateral premature loss of a primary first molar.",
+                reference: "Pediatric Dentistry, 6th Ed."
+            }, {
+                category: "Pediatric Dentistry",
+                stem: "Which behavior management technique involves explaining a procedure to a child, demonstrating it on a model or finger, and then performing it exactly as shown?",
+                options: ["Voice control", "Positive reinforcement", "Tell-Show-Do", "Distraction"],
+                correct: 2,
+                difficulty: "Easy",
+                explanation: "The 'Tell-Show-Do' technique is a cornerstone of pediatric dental behavior management, reducing anxiety by introducing tools and procedures step-by-step.",
+                reference: "Pediatric Dentistry, 6th Ed."
+            },
+
+            // ---- 13. PERIODONTICS (7) ----
+            {
+                category: "Periodontics",
+                stem: "Which of the following is considered the most significant modifiable environmental risk factor for the progression and severity of chronic periodontitis?",
+                options: ["Poor dietary calcium intake", "Cigarette smoking", "Mental stress",
+                    "Hard toothbrush use"
+                ],
+                correct: 1,
+                difficulty: "Easy",
+                explanation: "Smoking is established as the most significant modifiable environmental risk factor for periodontitis, affecting host response and healing.",
+                reference: "Carranza's Clinical Periodontology, 13th Ed."
+            }, {
+                category: "Periodontics",
+                stem: "Which pathogen is classified as a primary, red-complex bacterium strongly associated with the initiation and progression of chronic periodontitis?",
+                options: ["Streptococcus mutans", "Porphyromonas gingivalis", "Actinomyces viscosus",
+                    "Lactobacillus acidophilus"
+                ],
+                correct: 1,
+                difficulty: "Easy",
+                explanation: "Porphyromonas gingivalis (along with Tannerella forsythia and Treponema denticola) belongs to the 'Red Complex' of periodontal pathogens.",
+                reference: "Carranza's Clinical Periodontology, 13th Ed."
+            }, {
+                category: "Periodontics",
+                stem: "A periodontal assessment of a 45-year-old patient reveals generalized probing depths of 5-6 mm, bleeding on probing, and radiographic horizontal bone loss. There is no systemic disease. What is the diagnosis?",
+                options: ["Generalized gingivitis", "Localized aggressive periodontitis", "Chronic periodontitis",
+                    "Periodontal abscess"
+                ],
+                correct: 2,
+                difficulty: "Easy",
+                explanation: "The presence of clinical attachment loss (5-6 mm pockets) and horizontal bone loss confirms chronic periodontitis.",
+                reference: "Carranza's Clinical Periodontology, 13th Ed."
+            }, {
+                category: "Periodontics",
+                stem: "Which of the following tissues of the periodontium is NOT mineralized under normal physiologic conditions?",
+                options: ["Alveolar bone", "Cementum", "Periodontal ligament (PDL)", "Dentin"],
+                correct: 2,
+                difficulty: "Easy",
+                explanation: "The periodontal ligament is a fibrous connective tissue that suspends the tooth; it is non-mineralized.",
+                reference: "Carranza's Clinical Periodontology, 13th Ed."
+            }, {
+                category: "Periodontics",
+                stem: "Which Gracey curette is designed specifically for the debridement and root planing of the mesial surfaces of posterior teeth?",
+                options: ["Gracey 1/2", "Gracey 7/8", "Gracey 11/12", "Gracey 13/14"],
+                correct: 2,
+                difficulty: "Medium",
+                explanation: "Gracey 11/12 curettes are designed for the mesial surfaces of posterior teeth, while Gracey 13/14 are for the distal surfaces.",
+                reference: "Carranza's Clinical Periodontology, 13th Ed."
+            }, {
+                category: "Periodontics",
+                stem: "According to periodontal classification, what is the maximum percentage of sites involved for a diagnosis of 'Localized Periodontitis'?",
+                options: ["Less than 10%", "Less than 30%", "Less than 50%", "Less than 75%"],
+                correct: 1,
+                difficulty: "Easy",
+                explanation: "Periodontitis is classified as 'localized' if less than or equal to 30% of assessed sites exhibit pocketing and attachment loss.",
+                reference: "Carranza's Clinical Periodontology, 13th Ed."
+            }, {
+                category: "Periodontics",
+                stem: "What is the most reliable clinical indicator of successful non-surgical periodontal therapy (scaling and root planing) during a re-evaluation appointment at 4-6 weeks?",
+                options: ["A reduction in tooth mobility", "An absence of bleeding on probing (BOP)",
+                    "Complete elimination of subgingival plaque", "Spontaneous bone regeneration on radiographs"
+                ],
+                correct: 1,
+                difficulty: "Medium",
+                explanation: "A reduction in bleeding on probing (BOP) is the most reliable clinical indicator of resolving gingival inflammation and successful non-surgical therapy.",
+                reference: "Carranza's Clinical Periodontology, 13th Ed."
+            },
+
+            // ---- 14. PROSTHODONTICS (8) ----
+            {
+                category: "Prosthodontics",
+                stem: "When designing a removable partial denture (RPD), what is the primary clinical purpose of a rest seat?",
+                options: [
+                    "To provide horizontal bracing against lateral forces",
+                    "To provide vertical support, transmitting occlusal forces along the long axis of the abutment tooth",
+                    "To provide retention against dislodgement",
+                    "To improve the aesthetic outcome of the clasp assembly"
+                ],
+                correct: 1,
+                difficulty: "Medium",
+                explanation: "Rests provide vertical support for the RPD, transferring occlusal loads down the long axis of the abutment teeth and preventing tissue injury.",
+                reference: "McCracken's Removable Partial Prosthodontics, 13th Ed."
+            }, {
+                category: "Prosthodontics",
+                stem: "What is the primary function of an indirect retainer in a Class I or Class II distal extension removable partial denture?",
+                options: [
+                    "To assist the direct retainer in providing vertical retention",
+                    "To prevent rotational lifting of the distal extension base away from the tissues",
+                    "To provide bracing against lateral forces",
+                    "To guide the prosthesis along the path of insertion"
+                ],
+                correct: 1,
+                difficulty: "Hard",
+                explanation: "The indirect retainer prevents the rotation and upward lifting of the distal extension base when sticky foods are chewed.",
+                reference: "McCracken's Removable Partial Prosthodontics, 13th Ed."
+            }, {
+                category: "Prosthodontics",
+                stem: "Which elastomeric impression material is highly stable, allows for multiple accurate pours, and has excellent elastic recovery?",
+                options: ["Irreversible hydrocolloid (Alginate)", "Condensation silicone",
+                    "Addition silicone (Polyvinyl siloxane - PVS)", "Polysulfide"
+                ],
+                correct: 2,
+                difficulty: "Easy",
+                explanation: "Addition silicone (PVS) is highly accurate and stable, releasing no volatile byproducts, allowing for multiple stone pours over days.",
+                reference: "Contemporary Fixed Prosthodontics, Rosenstiel, 5th Ed."
+            }, {
+                category: "Prosthodontics",
+                stem: "A patient with a large palatal torus extending to the junction of the hard and soft palate requires a maxillary RPD. What is the major connector of choice?",
+                options: ["Complete palatal plate", "Anteroposterior (AP) palatal strap or Horseshoe connector",
+                    "Single palatal bar", "U-shaped palatal connector only"
+                ],
+                correct: 1,
+                difficulty: "Hard",
+                explanation: "An AP palatal strap or horseshoe design allows the major connector to bypass or clear the palatal torus, ensuring comfort and stability.",
+                reference: "McCracken's Removable Partial Prosthodontics, 13th Ed."
+            }, {
+                category: "Prosthodontics",
+                stem: "To ensure optimal retention and resistance form, what is the ideal total occlusal convergence angle (taper) for a fixed partial denture crown preparation?",
+                options: ["2 to 5 degrees", "6 to 12 degrees", "15 to 20 degrees", "22 to 30 degrees"],
+                correct: 1,
+                difficulty: "Medium",
+                explanation: "The ideal total occlusal convergence angle for a crown preparation is between 6 and 12 degrees, balancing retention with ease of seating.",
+                reference: "Contemporary Fixed Prosthodontics, Rosenstiel, 5th Ed."
+            }, {
+                category: "Prosthodontics",
+                stem: "The 'biological width' must be respected during crown preparation to avoid chronic inflammation. What components make up the biological width, and what is its average dimension?",
+                options: [
+                    "Junctional epithelium and connective tissue attachment, averaging 2.04 mm",
+                    "Sulcular depth and junctional epithelium, averaging 1.5 mm",
+                    "Connective tissue attachment and alveolar bone height, averaging 3.0 mm",
+                    "Attached gingiva and free gingiva, averaging 1.0 mm"
+                ],
+                correct: 0,
+                difficulty: "Hard",
+                explanation: "Biological width is composed of junctional epithelium (~0.97 mm) and supracrestal connective tissue (~1.07 mm), averaging 2.04 mm.",
+                reference: "Carranza's Clinical Periodontology, 13th Ed."
+            }, {
+                category: "Prosthodontics",
+                stem: "Which pontic design is considered the most aesthetic and hygienic for restoring a missing tooth in the anterior maxillary zone?",
+                options: ["Saddle (Ridge-lap) pontic", "Sanitary (Hygienic) pontic", "Ovate pontic", "Conical pontic"],
+                correct: 2,
+                difficulty: "Medium",
+                explanation: "The ovate pontic is highly aesthetic as it emerges from the ridge, mimicking a natural tooth, while still being accessible for cleaning.",
+                reference: "Contemporary Fixed Prosthodontics, Rosenstiel, 5th Ed."
+            }, {
+                category: "Prosthodontics",
+                stem: "A patient complains of immediate gagging during the try-in of a new maxillary complete denture. What is the most likely technical cause?",
+                options: ["The occlusal vertical dimension is too low",
+                    "The posterior border is thick or the posterior palatal seal is overextended",
+                    "The teeth are set too far buccally",
+                    "The denture lacks sufficient bilateral balanced occlusion"
+                ],
+                correct: 1,
+                difficulty: "Medium",
+                explanation: "Immediate gagging is often caused by an overextended or overly thick posterior palatal border stimulating the trigger zone of the soft palate.",
+                reference: "Boucher's Prosthodontic Treatment, 13th Ed."
+            },
+
+            // ---- 15. ORTHODONTICS (3) ----
+            {
+                category: "Orthodontics",
+                stem: "In the mandibular arch, what is the average 'Leeway Space' per quadrant during the transition from mixed to permanent dentition?",
+                options: ["0.9 mm", "1.7 mm", "2.5 mm", "3.4 mm"],
+                correct: 1,
+                difficulty: "Hard",
+                explanation: "The leeway space is the difference in size between primary canine/molars and permanent canine/premolars. In the mandibular arch, it averages 1.7 mm per quadrant.",
+                reference: "Contemporary Orthodontics, Proffit, 6th Ed."
+            }, {
+                category: "Orthodontics",
+                stem: "Where are the primate spaces normally located in the primary dentition of a child?",
+                options: [
+                    "Mesial to maxillary canines and distal to mandibular canines",
+                    "Distal to maxillary canines and mesial to mandibular canines",
+                    "Mesial to both maxillary and mandibular canines",
+                    "Distal to both maxillary and mandibular canines"
+                ],
+                correct: 0,
+                difficulty: "Hard",
+                explanation: "In primary dentition, primate spaces are classically located mesial to the maxillary canine and distal to the mandibular canine.",
+                reference: "Contemporary Orthodontics, Proffit, 6th Ed."
+            }, {
+                category: "Orthodontics",
+                stem: "At which developmental phase is it most ideal to utilize a functional growth-modification appliance (e.g., Twin Block) to treat a skeletal Class II malocclusion?",
+                options: ["During the early primary dentition stage (age 3-5)",
+                    "Just before or during the pubertal growth spurt",
+                    "After the complete eruption of all permanent second molars",
+                    "Only after the completion of somatic growth (age 21+)"
+                ],
+                correct: 1,
+                difficulty: "Medium",
+                explanation: "Growth-modification appliances are most effective when timed to coincide with the pubertal growth spurt, maximizing skeletal correction.",
+                reference: "Contemporary Orthodontics, Proffit, 6th Ed."
+            },
+
+            // ---- 16. LOCAL ANESTHESIA / SEDATION (4) ----
+            {
+                category: "Local Anesthesia / Sedation",
+                stem: "Which nerve block technique involves advancing the needle parallel to the maxillary occlusal plane, targeting the neck of the condyle to anesthetize the entire mandibular nerve distribution (V3)?",
+                options: ["Classic Inferior Alveolar Nerve Block (Halstead)", "Gow-Gates mandibular block",
+                    "Vazirani-Akinosi closed-mouth block", "Mental nerve block"
+                ],
+                correct: 1,
+                difficulty: "Hard",
+                explanation: "The Gow-Gates technique is a true mandibular block targeting the condylar neck, anesthetizing V3 entirely by keeping the needle parallel to the maxillary occlusal plane.",
+                reference: "Handbook of Local Anesthesia, Malamed, 7th Ed."
+            }, {
+                category: "Local Anesthesia / Sedation",
+                stem: "What is the maximum safe dose of 2% Lidocaine with 1:100,000 epinephrine for a healthy adult, expressed in milligrams per kilogram of body weight?",
+                options: ["4.4 mg/kg up to a maximum of 300 mg", "7.0 mg/kg up to a maximum of 500 mg",
+                    "8.8 mg/kg up to a maximum of 600 mg", "10.0 mg/kg up to a maximum of 800 mg"
+                ],
+                correct: 1,
+                difficulty: "Hard",
+                explanation: "For Lidocaine with epinephrine, the maximum safe dose is 7.0 mg/kg (up to 500 mg). Plain Lidocaine is 4.4 mg/kg.",
+                reference: "Handbook of Local Anesthesia, Malamed, 7th Ed."
+            }, {
+                category: "Local Anesthesia / Sedation",
+                stem: "Which local anesthetic agent is contraindicated in patients with congenital methemoglobinemia due to its metabolite o-toluidine?",
+                options: ["Lidocaine", "Mepivacaine", "Prilocaine", "Articaine"],
+                correct: 2,
+                difficulty: "Hard",
+                explanation: "Prilocaine is metabolized into ortho-toluidine, which can oxidize hemoglobin into methemoglobin, risking methemoglobinemia.",
+                reference: "Handbook of Local Anesthesia, Malamed, 7th Ed."
+            }, {
+                category: "Local Anesthesia / Sedation",
+                stem: "Immediately after an IANB injection, the patient is unable to close their eyelid on the injected side and shows facial droop. What is the cause?",
+                options: ["Allergic reaction to the local anesthetic",
+                    "Inadvertent injection into the parotid gland causing transient facial nerve (CN VII) paralysis",
+                    "Accidental trauma to the lingual nerve",
+                    "Hematoma formation in the infratemporal fossa"
+                ],
+                correct: 1,
+                difficulty: "Medium",
+                explanation: "Directing the needle too far posteriorly during an IANB can deposit anesthetic into the parotid gland, anesthetizing branches of the facial nerve.",
+                reference: "Handbook of Local Anesthesia, Malamed, 7th Ed."
+            }
+        ];
+
+        // ============================================================
+        //  APP STATE
+        // ============================================================
+        let currentIdx = 0;
+        let score = 0;
+        const total = examData.length;
+        const userAnswers = new Array(total).fill(null);
+
+        // DOM refs
+        const navGrid = document.getElementById('nav-grid');
+        const catLabel = document.getElementById('question-category');
+        const idLabel = document.getElementById('question-id-label');
+        const diffBadge = document.getElementById('difficulty-badge');
+        const stemEl = document.getElementById('question-stem');
+        const optsGrid = document.getElementById('options-grid');
+        const explPane = document.getElementById('explanation-pane');
+        const statusIcon = document.getElementById('status-icon');
+        const explTitle = document.getElementById('explanation-title');
+        const explText = document.getElementById('explanation-text');
+        const refText = document.getElementById('reference-text');
+        const btnPrev = document.getElementById('btn-prev');
+        const btnNext = document.getElementById('btn-next');
+        const scoreText = document.getElementById('score-text');
+        const attemptedText = document.getElementById('attempted-text');
+        const pctComplete = document.getElementById('pct-complete');
+        const progressBar = document.getElementById('progress-bar');
+
+        // ============================================================
+        //  RENDER FUNCTIONS
+        // ============================================================
+        function buildNav() {
+            navGrid.innerHTML = '';
+            for (let i = 0; i < total; i++) {
+                const btn = document.createElement('button');
+                btn.id = `nav-${i}`;
+                btn.className =
+                    'w-9 h-9 sm:w-10 sm:h-10 rounded-lg text-xs font-bold flex items-center justify-center transition bg-unanswered';
+                btn.textContent = i + 1;
+                btn.dataset.idx = i;
+                btn.addEventListener('click', () => goTo(i));
+                navGrid.appendChild(btn);
+            }
+        }
+
+        function renderQuestion(idx) {
+            currentIdx = idx;
+            const q = examData[idx];
+            const answered = userAnswers[idx] !== null;
+
+            // Meta
+            catLabel.textContent = q.category;
+            idLabel.textContent = `Question ${idx + 1} of ${total}`;
+            diffBadge.textContent = q.difficulty;
+            diffBadge.className = 'px-2.5 py-1 text-[11px] font-semibold rounded-full ' +
+                (q.difficulty === 'Easy' ? 'badge-easy' : q.difficulty === 'Medium' ? 'badge-medium' : 'badge-hard');
+
+            // Stem
+            stemEl.textContent = q.stem;
+
+            // Options
+            optsGrid.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+            q.options.forEach((opt, oi) => {
+                const btn = document.createElement('button');
+                btn.className =
+                    'option-btn w-full text-left px-4 sm:px-5 py-3.5 rounded-xl border text-sm font-medium transition flex justify-between items-center bg-white border-slate-200/80';
+                const labelSpan = document.createElement('span');
+                labelSpan.textContent = `${letters[oi]}) ${opt}`;
+                btn.appendChild(labelSpan);
+
+                if (answered) {
+                    btn.classList.add('disabled-opt', 'cursor-default');
+                    if (oi === q.correct) {
+                        btn.className =
+                            'option-btn w-full text-left px-4 sm:px-5 py-3.5 rounded-xl border text-sm font-medium flex justify-between items-center option-correct';
+                        btn.appendChild(createIcon(true));
+                    } else if (oi === userAnswers[idx]) {
+                        btn.className =
+                            'option-btn w-full text-left px-4 sm:px-5 py-3.5 rounded-xl border text-sm font-medium flex justify-between items-center option-wrong';
+                        btn.appendChild(createIcon(false));
+                    } else {
+                        btn.className =
+                            'option-btn w-full text-left px-4 sm:px-5 py-3.5 rounded-xl border text-sm font-medium flex justify-between items-center option-neutral';
+                    }
+                } else {
+                    btn.addEventListener('click', () => selectOption(oi));
+                }
+                optsGrid.appendChild(btn);
+            });
+
+            // Explanation
+            if (answered) {
+                const isCorrect = userAnswers[idx] === q.correct;
+                explPane.classList.remove('hidden', 'explanation-correct', 'explanation-wrong');
+                explPane.classList.add(isCorrect ? 'explanation-correct' : 'explanation-wrong');
+                explTitle.textContent = isCorrect ? '✅ Correct Rationale' : '❌ Incorrect Rationale';
+                explTitle.className = `font-bold text-sm ${isCorrect ? 'text-emerald-800' : 'text-rose-800'}`;
+                explText.textContent = q.explanation;
+                refText.textContent = q.reference || '—';
+                statusIcon.innerHTML = isCorrect ?
+                    `<span class="status-icon status-icon-correct"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>` :
+                    `<span class="status-icon status-icon-wrong"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></span>`;
+                explPane.style.display = 'block';
+            } else {
+                explPane.style.display = 'none';
+            }
+
+            // Nav highlight
+            document.querySelectorAll('#nav-grid button').forEach((b, i) => {
+                b.classList.remove('ring-2', 'ring-blue-500', 'ring-offset-2');
+                if (i === idx) b.classList.add('ring-2', 'ring-blue-500', 'ring-offset-2');
+            });
+
+            // Buttons
+            btnPrev.disabled = idx === 0;
+            btnNext.textContent = idx === total - 1 ? '🏁 Finish' : 'Next →';
+
+            updateStats();
+        }
+
+        function selectOption(oi) {
+            const q = examData[currentIdx];
+            if (userAnswers[currentIdx] !== null) return;
+            userAnswers[currentIdx] = oi;
+            if (oi === q.correct) score++;
+            updateStats();
+            renderQuestion(currentIdx);
+            updateNavColor(currentIdx);
+        }
+
+        function goTo(idx) {
+            if (idx < 0 || idx >= total) return;
+            renderQuestion(idx);
+        }
+
+        function updateNavColor(idx) {
+            const btn = document.getElementById(`nav-${idx}`);
+            if (!btn) return;
+            const ans = userAnswers[idx];
+            if (ans === null) {
+                btn.className =
+                    'w-9 h-9 sm:w-10 sm:h-10 rounded-lg text-xs font-bold flex items-center justify-center transition bg-unanswered';
+                return;
+            }
+            const q = examData[idx];
+            if (ans === q.correct) {
+                btn.className = 'w-9 h-9 sm:w-10 sm:h-10 rounded-lg text-xs font-bold flex items-center justify-center transition bg-correct';
+            } else {
+                btn.className = 'w-9 h-9 sm:w-10 sm:h-10 rounded-lg text-xs font-bold flex items-center justify-center transition bg-wrong';
+            }
+        }
+
+        function updateStats() {
+            const attempted = userAnswers.filter(a => a !== null).length;
+            scoreText.textContent = `${score} / ${total}`;
+            attemptedText.textContent = `${attempted} / ${total}`;
+            const pct = Math.round((attempted / total) * 100);
+            pctComplete.textContent = `${pct}%`;
+            progressBar.style.width = `${pct}%`;
+        }
+
+        function createIcon(isCorrect) {
+            const span = document.createElement('span');
+            span.className = `status-icon ${isCorrect ? 'status-icon-correct' : 'status-icon-wrong'}`;
+            span.innerHTML = isCorrect ?
+                `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>` :
+                `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>`;
+            return span;
+        }
+
+        function finishExam() {
+            const attempted = userAnswers.filter(a => a !== null).length;
+            if (attempted < total) {
+                if (!confirm(`You've attempted ${attempted} of ${total} questions. Submit anyway?`)) return;
+            }
+            const pctScore = Math.round((score / total) * 100);
+            const pass = pctScore >= 60;
+            alert(
+                `🏁 SDLE Simulator Complete!\n\n` +
+                `Correct: ${score} / ${total}\n` +
+                `Score: ${pctScore}%\n` +
+                `Status: ${pass ? '✅ PASS (≥60%)' : '❌ FAIL (<60%)'}\n\n` +
+                `Review your answers using the navigation grid.`
+            );
+        }
+
+        // ============================================================
+        //  EVENT BINDING
+        // ============================================================
+        btnPrev.addEventListener('click', () => { if (currentIdx > 0) goTo(currentIdx - 1); });
+        btnNext.addEventListener('click', () => {
+            if (currentIdx < total - 1) {
+                goTo(currentIdx + 1);
+            } else {
+                finishExam();
+            }
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft' && !e.ctrlKey && !e.metaKey) { e.preventDefault();
+                btnPrev.click(); }
+            if (e.key === 'ArrowRight' && !e.ctrlKey && !e.metaKey) { e.preventDefault();
+                btnNext.click(); }
+            if (e.key === '1') { const opts = optsGrid.querySelectorAll('button'); if (opts[0]) opts[0].click(); }
+            if (e.key === '2') { const opts = optsGrid.querySelectorAll('button'); if (opts[1]) opts[1].click(); }
+            if (e.key === '3') { const opts = optsGrid.querySelectorAll('button'); if (opts[2]) opts[2].click(); }
+            if (e.key === '4') { const opts = optsGrid.querySelectorAll('button'); if (opts[3]) opts[3].click(); }
+        });
+
+        // ============================================================
+        //  INIT
+        // ============================================================
+        buildNav();
+        renderQuestion(0);
+        // sync nav colors for any pre-filled (none initially)
+        for (let i = 0; i < total; i++) updateNavColor(i);
+        console.log(`✅ SDLE Simulator loaded — ${total} questions`);
+    </script>
+
+</body>
+</html>
